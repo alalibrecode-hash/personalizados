@@ -25,7 +25,7 @@ export const SEO = {
   // Coincide con el h1 del banner: Google prefiere que el título y el encabezado principal digan lo mismo.
   titulo: "Viajes personalizados a la medida desde México | Ala Libre",
   descripcion:
-    "Diseñamos contigo un viaje a la medida a China, Jordania, Rusia y más: tú eliges fechas, ruta, ritmo y presupuesto, y un asesor de Ala Libre arma el itinerario con vuelos y hoteles.",
+    "Diseñamos un viaje a la medida a cualquier parte del mundo: tú eliges fechas, ruta y presupuesto, y tu asesor de Ala Libre arma el itinerario con vuelos y hoteles.",
   palabrasClave: [
     "viajes personalizados",
     "viajes a la medida",

@@ -12,13 +12,13 @@ export const AGENCIA = {
 } as const;
 
 /** Dominio de este sitio; `NEXT_PUBLIC_SITE_URL` lo puede reemplazar. */
-export const SITIO_URL = (process.env.NEXT_PUBLIC_SITE_URL ?? "https://alamedida.alalibreagency.com").replace(/\/$/, "");
+export const SITIO_URL = (process.env.NEXT_PUBLIC_SITE_URL ?? "https://personalizados.alalibreagency.com").replace(/\/$/, "");
 
 /**
  * Última actualización real del contenido (sitemap): se pone a mano al publicar. Una fecha que cambia en cada
  * compilación (new Date()) hace que Google deje de confiar en ella.
  */
-export const ULTIMA_ACTUALIZACION = new Date("2026-12-05");
+export const ULTIMA_ACTUALIZACION = new Date("2026-12-07");
 
 export const SEO = {
   // Título completo de la etiqueta <title> y de OpenGraph (ya incluye el sufijo de marca con palabra clave).

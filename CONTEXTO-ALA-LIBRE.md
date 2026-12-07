@@ -44,7 +44,7 @@ el sitio de **viajes personalizados**. Todo lo de aquí ya está confirmado por 
 | Principal | https://alalibreagency.com | `D:\alalibre` |
 | Salidas grupales | https://grupales.alalibreagency.com | `D:\PAGINA ALA LIBRE\alalibre` |
 | Ala Deluxe (lujo) | https://aladeluxe.alalibreagency.com | — |
-| Personalizados (Ala Medida) | https://alamedida.alalibreagency.com | este proyecto |
+| Personalizados (Ala Medida) | https://personalizados.alalibreagency.com | este proyecto |
 
 En el sitio principal, la categoría Personalizados todavía no enlaza a un sitio propio: cuando este se publique,
 agregar su URL en `data/content.ts` del principal (`site: { href, cta }`, igual que Grupales y Ala Deluxe).

@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "lenis/dist/lenis.css";
 
 :root {
   --background: #ffffff;
@@ -8,19 +9,1781 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-open-sans);
+  --font-titulo: var(--font-league-spartan);
+  --font-subtitulo: var(--font-glacial);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
+/* Toda la página es blanca: sin modo oscuro del sistema. */
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-open-sans), Arial, Helvetica, sans-serif;
+}
+
+/* ---------- Tipografía ----------
+   Tamaños del diseño (80 / 36 / 32 / 24 px) que se reducen en pantallas pequeñas. */
+
+.texto-titulo {
+  font-family: var(--font-league-spartan), sans-serif;
+  font-weight: 700;
+  font-size: clamp(2.75rem, 1.5rem + 5vw, 5rem); /* 80px */
+  line-height: 1;
+}
+
+.texto-subtitulo-primario {
+  font-family: var(--font-glacial), sans-serif;
+  font-weight: 700;
+  font-size: clamp(1.5rem, 1rem + 2vw, 2.25rem); /* 36px */
+  line-height: 1.15;
+  text-transform: uppercase;
+}
+
+.texto-subtitulo-secundario {
+  font-family: var(--font-glacial), sans-serif;
+  font-weight: 400;
+  font-size: clamp(1.375rem, 1rem + 1.5vw, 2rem); /* 32px */
+  line-height: 1.2;
+  text-transform: uppercase;
+}
+
+.texto-contenido {
+  font-family: var(--font-open-sans), sans-serif;
+  font-weight: 400;
+  font-size: clamp(1.125rem, 1rem + 0.6vw, 1.5rem); /* 24px */
+  line-height: 1.5;
+}
+
+/* ---------- Marca (tokens y logo) ---------- */
+
+@theme {
+  --color-tinta: #00002e; /* principal */
+  --color-marmol: #1c1819;
+  --color-blanco: #ffffff;
+  --color-niebla: #e5ebf5; /* secundario */
+  --color-jade: #0aa8c6; /* terciario */
+  --color-papel: #f4efdf; /* hoja de pasaporte de la pantalla de carga */
+  --color-noche: #050505; /* fondo del banner principal */
+}
+
+/* Tintas de los sellos. `static`: se eligen por nombre desde los datos y Tailwind no las detecta. */
+@theme static {
+  --color-sello-rojo: #a8232b;
+  --color-sello-azul: #1b2f7d;
+  --color-sello-verde: #1f6b45;
+  --color-sello-morado: #5d3a86;
+  --color-sello-ocre: #a9641a;
+}
+
+/* Colores del logo por variante: oscuro sobre claro, blanco (`--claro`) sobre fondos oscuros. */
+.logo {
+  --logo-icono: var(--color-tinta);
+  --logo-texto: var(--color-marmol);
+}
+
+.logo--claro {
+  --logo-icono: var(--color-blanco);
+  --logo-texto: var(--color-blanco);
+}
+
+/* Medidas del encabezado fijo: garza + padding vertical (py-4 = 16px arriba y abajo). */
+:root {
+  --alto-logo-menu: 56px;
+  --alto-encabezado: calc(var(--alto-logo-menu) + 32px);
+  /* Margen lateral de las secciones (portada y pie de página). */
+  --margen: clamp(16px, 5vw, 88px);
+}
+
+/* Isotipo del encabezado (solo la garza, en el menú). */
+.encabezado-logo {
+  display: block;
+  height: var(--alto-logo-menu);
+  width: auto;
+  aspect-ratio: 415.47 / 376.59; /* proporción de ISOTIPO_VIEWBOX */
+}
+
+.encabezado {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 50;
+  color: var(--color-tinta); /* sobre el banner claro */
+  transition:
+    background-color 300ms,
+    color 300ms;
+}
+
+.encabezado[data-desplazado="true"] {
+  background: color-mix(in oklab, var(--color-blanco) 60%, transparent);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  box-shadow: 0 10px 30px -24px color-mix(in oklab, var(--color-tinta) 35%, transparent);
+  color: var(--color-tinta);
+}
+
+.encabezado .logo {
+  --logo-icono: currentColor;
+}
+
+.encabezado__nav {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: clamp(16px, 4vw, 56px);
+  padding: 16px;
+}
+
+.encabezado__enlace {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  font-family: var(--font-league-spartan), sans-serif;
+  font-weight: 700;
+  font-size: clamp(0.9375rem, 0.85rem + 0.4vw, 1.125rem);
+  text-transform: uppercase;
+  text-underline-offset: 6px;
+}
+
+.encabezado__enlace:hover {
+  text-decoration: underline;
+}
+
+.encabezado a:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 4px;
+}
+
+/* ---------- Pantalla de carga: partida en diagonal; --avance (0 a 1) la pone use-carga.ts ---------- */
+
+.pantalla-carga {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  overflow: hidden;
+  --avance: 0;
+  --ancho-logo: clamp(96px, 18vw, 132px);
+}
+
+.pantalla-carga[data-listo="true"] {
+  pointer-events: none;
+}
+
+/* Cada mitad es la hoja completa recortada a su triángulo: lo que cruza la diagonal se parte en dos.
+   La superior se encima 2px para que el corte no se note antes de abrirse. */
+.pantalla-carga__mitad {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  will-change: transform;
+}
+
+.pantalla-carga__mitad--superior {
+  clip-path: polygon(0 0, calc(100% + 2px) 0, 0 calc(100% + 2px));
+}
+
+.pantalla-carga__mitad--inferior {
+  clip-path: polygon(100% 0, 100% 100%, 0 100%);
+}
+
+/* Versión de vidrio: transparente, lo de atrás se ve apenas suavizado. */
+.carga-vidrio .pantalla-carga__mitad {
+  -webkit-backdrop-filter: blur(10px) saturate(1.15);
+  backdrop-filter: blur(10px) saturate(1.15);
+}
+
+.carga-vidrio .pantalla-carga__mitad--superior {
+  background: linear-gradient(
+    to bottom,
+    color-mix(in oklab, var(--color-niebla) 32%, transparent),
+    color-mix(in oklab, var(--color-niebla) 18%, transparent)
+  );
+}
+
+.carga-vidrio .pantalla-carga__mitad--inferior {
+  background: linear-gradient(
+    to bottom,
+    color-mix(in oklab, var(--color-tinta) 34%, transparent),
+    color-mix(in oklab, var(--color-tinta) 50%, transparent)
+  );
+}
+
+.carga-vidrio__fondo {
+  position: absolute;
+  inset: 0;
+}
+
+.lienzo-avion {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+/* Por encima de la ruleta (z-index 60). */
+.lienzo-avion--ruleta {
+  position: fixed;
+  z-index: 61;
+}
+
+/* Línea de luz sobre el corte. */
+.carga-vidrio__filo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  stroke: color-mix(in oklab, var(--color-blanco) 70%, transparent);
+  stroke-width: 1.5px;
+}
+
+.carga-vidrio .logo-carga {
+  --logo-orilla: var(--color-blanco);
+  --logo-relleno: var(--logo-icono);
+}
+
+/* La orilla blanca brilla y se queda encima del relleno. */
+.carga-vidrio .logo-carga__orilla {
+  filter: drop-shadow(0 0 2px var(--color-blanco))
+    drop-shadow(0 0 6px color-mix(in oklab, var(--color-blanco) 55%, transparent));
+}
+
+.carga-vidrio .pantalla-carga__porcentaje {
+  color: var(--color-blanco);
+}
+
+/* Versión de sellos (guardada): hoja de pasaporte. */
+.hoja-pasaporte {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: radial-gradient(
+    ellipse at center,
+    var(--color-papel),
+    color-mix(in oklab, var(--color-papel) 88%, var(--color-sello-ocre))
+  );
+}
+
+.hoja-pasaporte__trama {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke-width: 1px;
+}
+
+.hoja-pasaporte__trama [id$="-a"] {
+  stroke: color-mix(in oklab, var(--color-jade) 32%, transparent);
+}
+
+.hoja-pasaporte__trama [id$="-b"] {
+  stroke: color-mix(in oklab, var(--color-sello-rojo) 16%, transparent);
+}
+
+.hoja-pasaporte__sello {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  width: calc(clamp(92px, 20vmin, 230px) * var(--escala));
+  translate: calc(-50% + var(--dx, 0px)) calc(-50% + var(--dy, 0px)); /* --dx y --dy: ver acomodo-sellos.ts */
+  rotate: var(--giro);
+  mix-blend-mode: multiply;
+}
+
+/* Sello redondo del centro, alrededor del logo y el porcentaje. */
+.hoja-pasaporte__anillo {
+  position: absolute;
+  width: calc(var(--ancho-logo) * 2.4);
+  rotate: -8deg;
+}
+
+/* Parte que se anima al golpear; oculta (pero medible) hasta que se pega. */
+.hoja-pasaporte__golpe {
+  visibility: hidden;
+}
+
+.sello {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  fill: currentColor;
+  font-family: var(--font-league-spartan), sans-serif;
+  font-weight: 700;
+  text-anchor: middle;
+}
+
+/* La garza, con la misma tinta: orilla fuerte y relleno un poco más suave. */
+.carga-sellos .logo-carga {
+  --logo-orilla: var(--color-sello-azul);
+  --logo-relleno: color-mix(in oklab, var(--color-sello-azul) 82%, transparent);
+  position: relative;
+}
+
+/* Porcentaje pequeño bajo la garza (queda en la mitad inferior). */
+.pantalla-carga__porcentaje {
+  position: absolute;
+  top: calc(50% + clamp(64px, 11vw, 86px));
+  left: 50%;
+  translate: -50% 0;
+  font-family: var(--font-league-spartan), sans-serif;
+  font-weight: 700;
+  font-size: 0.8125rem;
+  letter-spacing: 0.14em;
+  font-variant-numeric: tabular-nums;
+}
+
+.carga-sellos .pantalla-carga__porcentaje {
+  color: var(--color-sello-azul);
+}
+
+/* Garza centrada (solo isotipo); conserva la proporción de ISOTIPO_VIEWBOX. */
+.logo-carga {
+  display: block;
+  width: var(--ancho-logo);
+  aspect-ratio: 415.47 / 376.59;
+  height: auto;
+  overflow: visible;
+}
+
+/* Cada trazo se dibuja en 65% del avance, un poco después del anterior; el relleno entra al final. */
+.logo-carga__orilla {
+  fill: none;
+  stroke: var(--logo-orilla);
+}
+
+.logo-carga__orilla path {
+  stroke-dasharray: 1;
+  stroke-dashoffset: calc(1 - clamp(0, (var(--avance) - var(--i) * 0.05) / 0.65, 1));
+}
+
+.logo-carga__relleno {
+  fill: var(--logo-relleno);
+  opacity: clamp(0, (var(--avance) - 0.82) / 0.18, 1);
+}
+
+/* ---------- Tipos de viaje: ruleta de palabras que gira sola y descubre el banner ---------- */
+
+.tipos-viaje__capa {
+  display: none;
+}
+
+/* Solo con JavaScript y sin movimiento reducido; si no, se ve el banner directo. */
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  /* Cubre el banner y el encabezado; el fondo lo abre la estela del avión (ver estela.ts). */
+  .tipos-viaje__capa {
+    --tamano: clamp(1.75rem, 1.2rem + 2vw, 3.5rem);
+    --inicio-flecha: 16px;
+    --inicio: calc(var(--inicio-flecha) + var(--tamano) * 1.35);
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    overflow: clip;
+    background: var(--color-tinta);
+    color: var(--color-blanco);
+    font-family: var(--font-league-spartan), sans-serif;
+    font-weight: 700;
+  }
+}
+
+/* Difuminado como humo; sobresale para que la orilla de la pantalla no se transparente. */
+.lienzo-estela {
+  inset: -24px;
+  width: calc(100% + 48px);
+  height: calc(100% + 48px);
+  filter: blur(6px);
+}
+
+/* Ya con estela, el fondo es su lienzo. */
+.tipos-viaje__capa[data-estela] {
+  background: none;
+}
+
+.tipos-viaje__flecha {
+  position: absolute;
+  top: 50%;
+  left: var(--inicio-flecha);
+  width: calc(var(--tamano) * 0.95);
+  translate: 0 -50%;
+  fill: none;
+  stroke: var(--color-jade);
+  stroke-width: 6px;
+}
+
+.tipos-viaje__rueda {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: var(--inicio);
+  font-size: var(--tamano);
+  line-height: 1;
+  white-space: nowrap;
+}
+
+/* El centro del arco queda a la izquierda, fuera de la lista. */
+.tipos-viaje__rueda > li {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  transform: translateY(-50%);
+  transform-origin: calc(var(--tamano) * -6) 50%;
+  will-change: transform, filter;
+}
+
+.tipos-viaje__saltar {
+  position: absolute;
+  right: 16px;
+  bottom: 16px;
+  min-width: 48px;
+  min-height: 48px;
+  padding: 0 12px;
+  font-size: 1rem;
+  color: var(--color-niebla);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+
+.tipos-viaje__saltar:focus-visible {
+  outline: 2px solid var(--color-niebla);
+}
+
+/* ---------- Portada: banner principal (fondo claro, frase a la derecha, título y botón abajo) ---------- */
+
+.portada {
+  position: relative;
+  min-height: max(100svh, 640px);
+  overflow: hidden;
+  background: var(--color-niebla);
+  color: var(--color-tinta);
+}
+
+/* Foto de fondo del banner (ver fondo-portada.tsx). */
+.fondo-portada,
+.fondo-portada__foto {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.fondo-portada {
+  --vidrio-desenfoque: 10px;
+  --vidrio-alto: 30%;
+  isolation: isolate;
+}
+
+/* Cristal esmerilado en la parte inferior: la foto se va empañando hacia abajo. */
+.fondo-portada::before {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: var(--vidrio-alto);
+  z-index: 1;
+  background: color-mix(in oklab, var(--color-blanco) 35%, transparent);
+  backdrop-filter: blur(var(--vidrio-desenfoque)) saturate(1.2);
+  mask-image: linear-gradient(to top, black 60%, transparent);
+}
+
+/* Velo claro abajo a la izquierda: el título se lee sobre la foto. */
+.fondo-portada::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: linear-gradient(
+    to top right,
+    color-mix(in oklab, var(--color-blanco) 75%, transparent) 0%,
+    transparent 50%
+  );
+}
+
+/* Pantallas verticales: el texto queda sobre la garza, el velo sube desde abajo. */
+@media (max-aspect-ratio: 3/4) {
+  .fondo-portada::after {
+    background: linear-gradient(
+      to top,
+      color-mix(in oklab, var(--color-blanco) 88%, transparent) 0%,
+      color-mix(in oklab, var(--color-blanco) 70%, transparent) 30%,
+      transparent 58%
+    );
+  }
+}
+
+/* Tamaño de la linterna: registrado para que crezca y se apague con transición. */
+@property --linterna-radio {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+/* Mapa del mundo iluminado: solo se ve en el círculo de la linterna (ver linterna-mapa.ts). */
+.mapa-portada {
+  --linterna-radio: 0px;
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  mask-image: radial-gradient(
+    circle at var(--linterna-x, 50%) var(--linterna-y, 50%),
+    black calc(var(--linterna-radio) * 0.55),
+    transparent var(--linterna-radio)
+  );
+  transition: --linterna-radio 450ms ease-out;
+}
+
+.portada[data-linterna="true"] .mapa-portada {
+  --linterna-radio: clamp(110px, 12vw, 200px);
+}
+
+/* Vista de mapa (tras un clic): el círculo crece desde el cursor hasta cubrir todo el banner. */
+.portada[data-vista="mapa"] .mapa-portada {
+  --linterna-radio: 260vmax;
+  transition-duration: 900ms;
+}
+
+.portada[data-vista="garza"] {
+  cursor: pointer;
+}
+
+/* Botón de cambio entre la garza y el mapa, abajo a la derecha. */
+.portada__cambio {
+  position: absolute;
+  right: var(--margen);
+  bottom: clamp(32px, 8svh, 88px);
+  min-height: 44px;
+  padding: 0 1.2rem;
+  border: 1px solid color-mix(in oklab, var(--color-tinta) 35%, transparent);
+  border-radius: 999px;
+  background: color-mix(in oklab, var(--color-blanco) 60%, transparent);
+  backdrop-filter: blur(8px);
+  color: var(--color-tinta);
+  font-size: 0.9375rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  transition: background-color 200ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.portada__cambio:hover {
+  background: color-mix(in oklab, var(--color-blanco) 85%, transparent);
+}
+
+.portada__cambio:focus-visible {
+  outline: 2px solid var(--color-tinta);
+  outline-offset: 3px;
+}
+
+/* Celular: el botón sube arriba a la derecha y la frase queda debajo, en la misma columna. */
+@media (max-width: 640px) {
+  .portada__cambio {
+    top: calc(var(--alto-encabezado) + 2svh);
+    bottom: auto;
+    min-height: 40px;
+    padding: 0 1rem;
+    font-size: 0.875rem;
+  }
+}
+
+/* Velo claro sobre el mapa detrás del título (abajo a la izquierda) y de la frase (arriba a la derecha). */
+.mapa-portada::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(
+      to top right,
+      color-mix(in oklab, var(--color-niebla) 85%, transparent) 0%,
+      color-mix(in oklab, var(--color-niebla) 55%, transparent) 30%,
+      transparent 52%
+    ),
+    radial-gradient(
+      ellipse 32% 26% at 88% 24%,
+      color-mix(in oklab, var(--color-niebla) 75%, transparent),
+      transparent
+    );
+}
+
+.mapa-portada__imagen {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Con la linterna encima, un halo claro mantiene los textos legibles sobre las piezas oscuras del mapa. */
+:is(.portada[data-linterna="true"], .portada[data-vista="mapa"])
+  :is(.portada__frase, .portada__titulo, .portada__descripcion) {
+  text-shadow: 0 0 18px color-mix(in oklab, var(--color-blanco) 75%, transparent);
+}
+
+.portada__frase {
+  position: absolute;
+  top: calc(var(--alto-encabezado) + 8svh); /* debajo del encabezado fijo */
+  right: var(--margen);
+  max-width: 21ch;
+  font-family: var(--font-glacial), sans-serif;
+  font-size: clamp(1.2rem, 0.85rem + 1.25vw, 2rem);
+  line-height: 1.25;
+  text-align: right;
+  text-wrap: balance;
+  color: var(--color-tinta);
+}
+
+.portada__texto {
+  position: absolute;
+  left: var(--margen);
+  right: var(--margen);
+  bottom: clamp(32px, 8svh, 88px);
+  max-width: 40rem;
+}
+
+.portada__titulo {
+  font-family: var(--font-league-spartan), sans-serif;
+  font-weight: 700;
+  font-size: clamp(2.2rem, 1rem + 3.4vw, 4rem);
+  line-height: 0.98;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+  max-width: 15ch;
+}
+
+/* Segunda parte del h1: mismo encabezado para Google, en un renglón de subtítulo. */
+.portada__titulo-complemento {
+  display: block;
+  margin-top: 0.6rem;
+  font-family: var(--font-glacial), sans-serif;
+  font-weight: 400;
+  font-size: clamp(1.15rem, 0.9rem + 0.9vw, 1.65rem);
+  line-height: 1.25;
+  letter-spacing: 0;
+}
+
+.portada__descripcion {
+  margin-top: 1.1rem;
+  max-width: 46ch;
+  font-size: clamp(1rem, 0.94rem + 0.3vw, 1.125rem);
+  line-height: 1.6;
+  color: color-mix(in oklab, var(--color-tinta) 80%, var(--color-niebla));
+}
+
+.portada__accion {
+  display: inline-flex;
+  align-items: center;
+  margin-top: 1.75rem;
+  min-height: 48px;
+  padding: 0 1.6rem;
+  border-radius: 4px;
+  background: var(--color-jade);
+  color: var(--color-tinta);
+  font-weight: 700;
+  font-size: 1rem;
+  letter-spacing: 0.01em;
+  transition: background-color 200ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.portada__accion:hover {
+  background: color-mix(in oklab, var(--color-jade) 82%, var(--color-blanco));
+}
+
+.portada__accion:focus-visible {
+  outline: 2px solid var(--color-tinta);
+  outline-offset: 3px;
+}
+
+/* Celular: la frase arriba a la derecha, el texto abajo. */
+@media (max-width: 640px) {
+  /* Debajo del botón de cambio (40px de alto + aire). */
+  .portada__frase {
+    top: calc(var(--alto-encabezado) + 2svh + 56px);
+    left: var(--margen);
+    max-width: none;
+    font-size: clamp(1.05rem, 0.8rem + 1.6vw, 1.3rem);
+  }
+
+  .portada__descripcion {
+    font-size: 0.975rem;
+  }
+}
+
+/* ---------- Preguntas: una a la vez sobre una foto a pantalla completa ---------- */
+
+.preguntas {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 16px;
+  isolation: isolate;
+  min-height: 100svh;
+  padding: calc(var(--alto-encabezado) + 24px) 16px 16px;
+  background: var(--color-tinta);
+  color: var(--color-blanco);
+}
+
+.preguntas__foto {
+  position: absolute;
+  inset: 0;
+  overflow: clip;
+}
+
+/* Antes de que entre JavaScript solo se ve la primera. */
+.preguntas__foto:not(:first-child) {
+  visibility: hidden;
+}
+
+/* Degradado suave, solo arriba; la sombra del texto ayuda a que se lea sobre fotos claras. */
+.preguntas__foto::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to bottom,
+    color-mix(in oklab, var(--color-tinta) 36%, transparent),
+    transparent 50%
+  );
+}
+
+.preguntas__texto {
+  position: relative;
+  z-index: 2;
+  max-width: 36rem;
+  text-shadow:
+    0 1px 3px color-mix(in oklab, var(--color-tinta) 75%, transparent),
+    0 2px 18px color-mix(in oklab, var(--color-tinta) 80%, transparent);
+}
+
+.preguntas__texto h2 {
+  font-family: var(--font-league-spartan), sans-serif;
+  font-weight: 700;
+  font-size: clamp(2.1rem, 1.3rem + 3.4vw, 4rem);
+  line-height: 1;
+  text-wrap: balance;
+}
+
+.preguntas__texto p {
+  margin-top: 0.9rem;
+  max-width: 44ch;
+  font-size: clamp(1rem, 0.94rem + 0.3vw, 1.125rem);
+  line-height: 1.55;
+}
+
+.tarjeta-pregunta {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 20px;
+  align-self: flex-end;
+  width: min(100%, 600px);
+  min-height: 290px;
+  padding: 22px;
+  border-radius: 4px;
+  background: var(--color-blanco);
+  color: var(--color-tinta);
+}
+
+.tarjeta-pregunta__contenido {
+  min-width: 0;
+  animation: pregunta-entra 500ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes pregunta-entra {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+
+.tarjeta-pregunta legend {
+  font-family: var(--font-league-spartan), sans-serif;
+  font-weight: 700;
+  font-size: clamp(1.35rem, 1.2rem + 0.7vw, 1.75rem);
+  line-height: 1.15;
+}
+
+.tarjeta-pregunta__contenido > p {
+  margin-top: 4px;
+  font-size: 0.9375rem;
+  color: color-mix(in oklab, var(--color-tinta) 72%, var(--color-blanco));
+}
+
+.grupo-opciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.opcion {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--color-tinta);
+  border-radius: 4px;
+  font-size: 0.9375rem;
+  cursor: pointer;
+  transition:
+    background-color 200ms,
+    color 200ms;
+}
+
+.opcion input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.opcion:hover {
+  background: var(--color-niebla);
+}
+
+.opcion:has(:checked) {
+  background: var(--color-tinta);
+  color: var(--color-blanco);
+}
+
+.opcion:has(:focus-visible) {
+  outline: 2px solid var(--color-jade);
+  outline-offset: 2px;
+}
+
+.tarjeta-pregunta__contenido > .campo {
+  margin-top: 14px;
+}
+
+.tarjeta-pregunta__contenido > .tarjeta-pregunta__aviso {
+  margin-top: 10px;
+  font-weight: 600;
+  color: var(--color-sello-rojo);
+}
+
+.tarjeta-pregunta__aviso:empty {
+  display: none;
+}
+
+.tarjeta-pregunta__pie {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.tarjeta-pregunta__puntos {
+  display: flex;
+  gap: 8px;
+  margin-right: auto;
+}
+
+.tarjeta-pregunta__puntos span {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: color-mix(in oklab, var(--color-tinta) 25%, var(--color-blanco));
+}
+
+.tarjeta-pregunta__puntos span[data-activo="true"] {
+  background: var(--color-tinta);
+}
+
+.boton-texto,
+.boton-lleno {
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.boton-texto:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.boton-lleno {
+  background: var(--color-jade);
+  font-weight: 700;
+}
+
+.boton-lleno:hover {
+  background: color-mix(in oklab, var(--color-jade) 82%, var(--color-blanco));
+}
+
+.boton-texto:focus-visible,
+.boton-lleno:focus-visible {
+  outline: 2px solid var(--color-tinta);
+  outline-offset: 2px;
+}
+
+.selector-fechas {
+  display: grid;
+  gap: 12px;
+  margin-top: 14px;
+}
+
+.selector-fechas .grupo-opciones {
+  margin-top: 0;
+}
+
+.selector-fechas__par {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.selector-dias__planes {
+  display: grid;
+  grid-template-columns: 1fr 1.25fr 1fr;
+  align-items: center;
+  gap: 10px;
+  margin-top: 22px;
+}
+
+.plan-dias {
+  position: relative;
+  display: grid;
+  gap: 4px;
+  align-content: center;
+  min-height: 92px;
+  padding: 12px 8px;
+  border: 1px solid var(--color-tinta);
+  border-radius: 4px;
+  font-size: 0.875rem;
+  text-align: center;
+  cursor: pointer;
+}
+
+.plan-dias b {
+  font-size: 1.125rem;
+}
+
+.plan-dias[data-recomendado="true"] {
+  min-height: 116px;
+  border: 2px solid var(--color-jade);
+}
+
+.plan-dias[data-recomendado="true"] b {
+  font-size: 1.5rem;
+}
+
+.plan-dias__etiqueta {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  translate: -50% -50%;
+  padding: 2px 10px;
+  border-radius: 4px;
+  background: var(--color-jade);
+  color: var(--color-tinta);
+  font-weight: 700;
+}
+
+.plan-dias:hover {
+  background: var(--color-niebla);
+}
+
+.plan-dias[aria-pressed="true"] {
+  background: var(--color-tinta);
+  color: var(--color-blanco);
+}
+
+.selector-dias__contador {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  margin-top: 14px;
+}
+
+.selector-dias__contador output {
+  min-width: 7ch;
+  text-align: center;
+  font-size: 1.5rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.selector-dias__contador button {
+  width: 48px;
+  height: 48px;
+  border: 1px solid var(--color-tinta);
+  border-radius: 4px;
+  font-size: 1.5rem;
+  cursor: pointer;
+}
+
+.selector-dias__contador button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.selector-dias button:focus-visible {
+  outline: 2px solid var(--color-jade);
+  outline-offset: 2px;
+}
+
+/* Buscador de países: la lista abre hacia arriba porque la tarjeta está al fondo de la pantalla. */
+.buscador {
+  margin-top: 14px;
+}
+
+.buscador__elegidos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.buscador__elegidos button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 4px;
+  background: var(--color-tinta);
+  color: var(--color-blanco);
+  font-size: 0.9375rem;
+  cursor: pointer;
+}
+
+.buscador__elegidos button:focus-visible {
+  outline: 2px solid var(--color-jade);
+  outline-offset: 2px;
+}
+
+.buscador__elegidos svg {
+  width: 12px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6px;
+}
+
+.buscador__campo {
+  position: relative;
+}
+
+.respuesta-abierta,
+.selector-ciudades {
+  display: grid;
+  gap: 14px;
+  margin-top: 12px;
+}
+
+.recomendaciones {
+  display: grid;
+  gap: 12px;
+  max-height: 200px;
+  overflow-y: auto;
+}
+
+.recomendaciones p {
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+.recomendaciones .grupo-opciones {
+  margin-top: 6px;
+}
+
+/* Pantallas bajas: menos encabezado y los países elegidos en una sola fila, para que quepa la tarjeta. */
+@media (max-height: 760px) {
+  .preguntas__texto p {
+    display: none;
+  }
+
+  .preguntas__texto h2 {
+    font-size: 1.75rem;
+  }
+
+  .preguntas {
+    padding-top: calc(var(--alto-encabezado) + 12px);
+  }
+
+  .buscador__elegidos {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+  }
+
+  .buscador__elegidos button {
+    flex: none;
+  }
+}
+
+.buscador__lista {
+  position: absolute;
+  inset: auto 0 calc(100% + 6px);
+  z-index: 3;
+  overflow: hidden;
+  border-radius: 6px;
+  background: var(--color-blanco);
+  box-shadow: 0 8px 30px color-mix(in oklab, var(--color-tinta) 35%, transparent);
+}
+
+.buscador__lista li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 44px;
+  padding: 0 14px;
+  cursor: pointer;
+}
+
+.buscador__lista li:hover,
+.buscador__lista li[aria-selected="true"] {
+  background: var(--color-niebla);
+}
+
+.buscador__pista {
+  font-size: 0.875rem;
+  color: color-mix(in oklab, var(--color-tinta) 72%, var(--color-blanco));
+}
+
+/* ---------- Campo de formulario ---------- */
+
+.campo {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.campo label {
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+.campo :is(input, textarea, select) {
+  width: 100%;
+  min-height: 44px;
+  padding: 9px 12px;
+  border: 1px solid color-mix(in oklab, var(--color-tinta) 50%, var(--color-blanco));
+  border-radius: 6px;
+  background: var(--color-blanco);
+  font-size: 1rem;
+}
+
+.campo ::placeholder {
+  color: color-mix(in oklab, var(--color-tinta) 65%, var(--color-blanco));
+}
+
+.campo :is(input, textarea, select):focus-visible {
+  outline: 2px solid var(--color-jade);
+  outline-offset: 1px;
+}
+
+/* ---------- Hoja final: título, ruta, datos por llenar y botón al centro ---------- */
+
+.hoja-final {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 340px);
+  gap: 18px clamp(24px, 3vw, 56px);
+  width: min(100%, 1400px);
+  margin: auto;
+}
+
+.hoja-final h2 {
+  font-family: var(--font-league-spartan), sans-serif;
+  font-weight: 700;
+  font-size: clamp(1.9rem, 1.3rem + 2.2vw, 3rem);
+  line-height: 1;
+}
+
+.hoja-final__titulo {
+  grid-column: 1 / -1;
+  text-align: center;
+}
+
+.hoja-final__titulo p {
+  margin-top: 6px;
+}
+
+/* Cambia de país: pestañas con línea abajo. */
+.pestanas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 20px;
+}
+
+.pestanas button {
+  min-height: 44px;
+  border-bottom: 3px solid transparent;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.pestanas button[aria-pressed="true"] {
+  border-color: var(--color-jade);
+}
+
+.mapa-ruta {
+  width: 100%;
+  overflow: visible;
+}
+
+.mapa-ruta--ancho {
+  max-height: 26svh;
+}
+
+/* En celular se usa el mapa alto. */
+.mapa-ruta--alto {
+  display: none;
+}
+
+.mapa-ruta__camino {
+  fill: none;
+  stroke: var(--color-blanco);
+  stroke-width: 2.5px;
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+  animation: ruta-se-dibuja 1.6s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes ruta-se-dibuja {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+
+.mapa-ruta circle {
+  fill: var(--color-blanco);
+}
+
+.mapa-ruta text {
+  fill: var(--color-blanco);
+  stroke: var(--color-tinta);
+  stroke-width: 3px;
+  paint-order: stroke;
+  font-size: 16px;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+.ciudades-ruta {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 16px 12px;
+  margin-top: 16px;
+}
+
+/* Cómo dicen los viajeros que se siente la ciudad. */
+.ciudades-ruta__ambiente {
+  margin-top: 4px;
+  font-size: 0.8125rem;
+  font-style: italic;
+  line-height: 1.35;
+  opacity: 0.8;
+}
+
+.ciudades-ruta .grupo-opciones {
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+/* Actividad elegida: blanca y ✓. Quitada: fondo suave y signo +. */
+.opcion--agregable {
+  gap: 8px;
+  padding: 6px 10px;
+  border-color: transparent;
+  border-radius: 4px;
+  font-size: 0.875rem;
+  line-height: 1.25;
+  background: color-mix(in oklab, var(--color-blanco) 16%, transparent);
+}
+
+.opcion--agregable svg {
+  flex: none;
+  width: 14px;
+  fill: none;
+  stroke: var(--color-jade);
+  stroke-width: 2.2px;
+}
+
+.opcion--agregable:hover {
+  background: color-mix(in oklab, var(--color-blanco) 28%, transparent);
+}
+
+.opcion--agregable:has(:checked) {
+  background: var(--color-blanco);
+  color: var(--color-tinta);
+}
+
+.hoja-final__datos {
+  display: grid;
+  gap: 14px;
+  align-content: start;
+}
+
+/* Campos claros sobre la foto: parte de la misma hoja y se nota que hay que llenarlos. */
+.hoja-final__datos input:not([type="checkbox"]) {
+  min-height: 50px;
+  border: 0;
+  color: var(--color-tinta);
+}
+
+.hoja-final__datos h3 {
+  font-family: var(--font-league-spartan), sans-serif;
+  font-weight: 700;
+  font-size: 1.5rem;
+  line-height: 1.1;
+}
+
+.hoja-final__terminos {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  font-size: 0.9375rem;
+}
+
+.hoja-final__terminos input {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  accent-color: var(--color-jade);
+}
+
+.hoja-final__datos a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.hoja-final__accion {
+  grid-column: 1 / -1;
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+}
+
+.hoja-final__accion > .boton-lleno {
+  min-height: 56px;
+  padding: 0 40px;
+  color: var(--color-tinta);
+  font-size: 1.125rem;
+}
+
+.hoja-final__accion > .boton-lleno:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+.hoja-final__otras {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.boton-enlace {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: 4px;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+
+.boton-enlace:hover {
+  background: color-mix(in oklab, var(--color-blanco) 16%, transparent);
+}
+
+.hoja-final :is(a, button):focus-visible {
+  outline: 2px solid var(--color-blanco);
+  outline-offset: 2px;
+}
+
+.hoja-final--enviada {
+  display: block;
+  text-align: center;
+}
+
+.hoja-final--enviada p {
+  margin-top: 12px;
+  font-size: 1.125rem;
+}
+
+/* La foto final va más oscura: lleva texto encima en toda la pantalla. */
+.preguntas__foto--final::after {
+  background: color-mix(in oklab, var(--color-tinta) 76%, transparent);
+}
+
+@media (max-width: 960px) {
+  .hoja-final {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 640px) {
+  .mapa-ruta--ancho {
+    display: none;
+  }
+
+  .mapa-ruta--alto {
+    display: block;
+  }
+
+  .mapa-ruta text {
+    font-size: 13px;
+  }
+
+  .ciudades-ruta {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .tarjeta-pregunta {
+    padding: 16px;
+  }
+
+  .opcion {
+    padding: 0 10px;
+    font-size: 0.875rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tarjeta-pregunta__contenido,
+  .mapa-ruta__camino {
+    animation: none;
+  }
+}
+
+/* ---------- Guía del viaje a la medida: texto rastreable y preguntas frecuentes (ver guia-viaje.tsx) ---------- */
+
+.guia-viaje {
+  --guia-linea: color-mix(in oklab, var(--color-tinta) 14%, transparent);
+  --guia-suave: color-mix(in oklab, var(--color-tinta) 78%, var(--color-niebla));
+  position: relative;
+  z-index: 2;
+  display: grid;
+  gap: clamp(40px, 6vw, 72px);
+  padding: clamp(64px, 10vw, 128px) var(--margen);
+  background: var(--color-niebla);
+  color: var(--color-tinta);
+}
+
+.guia-viaje h2 {
+  font-family: var(--font-league-spartan), sans-serif;
+  font-weight: 700;
+  font-size: clamp(1.75rem, 1.1rem + 2.2vw, 3rem);
+  line-height: 1.05;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+
+.guia-viaje__cabeza {
+  max-width: 40rem;
+}
+
+.guia-viaje__cabeza p {
+  margin-top: 1rem;
+  font-size: clamp(1rem, 0.94rem + 0.3vw, 1.125rem);
+  line-height: 1.6;
+  color: var(--guia-suave);
+}
+
+.guia-viaje__listas {
+  display: grid;
+  gap: 40px;
+}
+
+.guia-viaje__lista h3 {
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid var(--guia-linea);
+  font-family: var(--font-glacial), sans-serif;
+  font-weight: 700;
+  font-size: 1.25rem;
+}
+
+.guia-viaje__lista ul {
+  display: grid;
+  gap: 0.6rem;
+  margin-top: 1rem;
+}
+
+/* Viñeta: un rombo fino en jade, el ornamento de la marca. */
+.guia-viaje__lista li {
+  position: relative;
+  padding-left: 1.4rem;
+  line-height: 1.5;
+}
+
+.guia-viaje__lista li::before {
+  content: "";
+  position: absolute;
+  left: 0.2rem;
+  top: 0.55em;
+  width: 0.4rem;
+  height: 0.4rem;
+  border: 1px solid var(--color-jade);
+  transform: rotate(45deg);
+}
+
+.guia-viaje__remate {
+  margin-top: 1rem;
+  font-style: italic;
+  color: var(--guia-suave);
+}
+
+.guia-viaje__filosofia {
+  max-width: 32ch;
+  justify-self: center;
+  font-family: var(--font-glacial), sans-serif;
+  font-size: clamp(1.3rem, 0.95rem + 1.3vw, 2rem);
+  line-height: 1.3;
+  text-align: center;
+  text-wrap: balance;
+}
+
+/* Preguntas en dos bloques lado a lado (uno solo en celular). */
+.guia-viaje__bloques {
+  display: grid;
+  align-items: start;
+}
+
+.guia-viaje__preguntas h2 {
+  margin-bottom: 1.5rem;
+  font-size: clamp(1.5rem, 1rem + 1.6vw, 2.25rem);
+}
+
+.guia-viaje__pregunta {
+  border-bottom: 1px solid var(--guia-linea);
+}
+
+.guia-viaje__pregunta summary {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  min-height: 56px;
+  padding: 0.75rem 0;
+  font-weight: 700;
+  cursor: pointer;
+  list-style: none;
+}
+
+.guia-viaje__pregunta summary::-webkit-details-marker {
+  display: none;
+}
+
+.guia-viaje__pregunta summary::after {
+  content: "+";
+  flex: none;
+  font-size: 1.4rem;
+  font-weight: 400;
+  color: var(--color-jade);
+  transition: transform 300ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.guia-viaje__pregunta[open] summary::after {
+  transform: rotate(45deg);
+}
+
+.guia-viaje__pregunta summary:focus-visible {
+  outline: 2px solid var(--color-tinta);
+  outline-offset: 2px;
+}
+
+.guia-viaje__pregunta p {
+  padding-bottom: 1.25rem;
+  max-width: 60ch;
+  line-height: 1.6;
+  color: var(--guia-suave);
+}
+
+.guia-viaje__pregunta p a {
+  color: var(--color-tinta);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+@media (min-width: 48rem) {
+  .guia-viaje__listas,
+  .guia-viaje__bloques {
+    grid-template-columns: 1fr 1fr;
+    column-gap: clamp(40px, 6vw, 96px);
+  }
+}
+
+/* Celular: más aire a los lados, tipografía más chica y cada lista en una tarjeta clara. */
+@media (max-width: 47.99rem) {
+  .guia-viaje {
+    gap: 48px;
+    padding: 64px 24px 72px;
+  }
+
+  .guia-viaje h2 {
+    font-size: 1.75rem;
+  }
+
+  .guia-viaje__cabeza p {
+    font-size: 1rem;
+  }
+
+  .guia-viaje__listas {
+    gap: 16px;
+  }
+
+  .guia-viaje__lista {
+    padding: 22px 20px 24px;
+    border: 1px solid var(--guia-linea);
+    border-radius: 6px;
+    background: color-mix(in oklab, var(--color-blanco) 55%, transparent);
+  }
+
+  .guia-viaje__lista h3 {
+    font-size: 1.125rem;
+  }
+
+  .guia-viaje__lista ul {
+    gap: 0.75rem;
+    font-size: 0.9375rem;
+  }
+
+  .guia-viaje__remate {
+    font-size: 0.9375rem;
+  }
+
+  .guia-viaje__filosofia {
+    font-size: 1.35rem;
+  }
+
+  .guia-viaje__preguntas h2 {
+    font-size: 1.5rem;
+  }
+
+  .guia-viaje__pregunta summary {
+    font-size: 0.9375rem;
+  }
+
+  .guia-viaje__pregunta p {
+    font-size: 0.9375rem;
+  }
+}
+
+/* ---------- Pie de página: igual al del sitio principal (ver pie-pagina.tsx) ---------- */
+
+.pie-pagina {
+  --pie-suave: color-mix(in oklab, var(--color-niebla) 85%, transparent);
+  --pie-tenue: color-mix(in oklab, var(--color-niebla) 75%, transparent);
+  --pie-linea: color-mix(in oklab, var(--color-niebla) 10%, transparent);
+  position: relative;
+  z-index: 2;
+  border-top: 1px solid var(--pie-linea);
+  background: var(--color-tinta);
+  color: var(--color-niebla);
+  padding: 48px var(--margen) 56px;
+}
+
+.pie-pagina a {
+  transition: color 300ms;
+}
+
+.pie-pagina a:hover {
+  color: var(--color-jade);
+}
+
+.pie-pagina a:focus-visible {
+  outline: 2px solid var(--color-jade);
+  outline-offset: 4px;
+}
+
+.pie-pagina__arriba {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 32px;
+  text-align: center;
+}
+
+.pie-pagina__marca {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  font-size: 0.95rem;
+  color: var(--pie-suave);
+}
+
+.pie-pagina__logo {
+  height: 48px;
+  width: auto;
+  aspect-ratio: 415.47 / 376.59; /* proporción de ISOTIPO_VIEWBOX */
+}
+
+.pie-pagina__menu {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px 32px;
+  font-size: 0.875rem;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--pie-suave);
+}
+
+.pie-pagina__redes {
+  display: flex;
+  gap: 12px;
+  color: var(--pie-suave);
+}
+
+.pie-pagina__redes a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+}
+
+.pie-pagina__icono {
+  width: 24px;
+  height: 24px;
+}
+
+.pie-pagina__abajo {
+  margin-top: 40px;
+  padding-top: 32px;
+  border-top: 1px solid var(--pie-linea);
+  text-align: center;
+}
+
+.pie-pagina__datos {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px 32px;
+  font-size: 0.875rem;
+  color: var(--pie-tenue);
+}
+
+.pie-pagina__derechos {
+  margin-top: 24px;
+  font-size: 0.75rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: color-mix(in oklab, var(--color-niebla) 50%, transparent);
+}
+
+@media (min-width: 48rem) {
+  .pie-pagina__datos {
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+}
+
+@media (min-width: 64rem) {
+  .pie-pagina__arriba {
+    flex-direction: row;
+    justify-content: space-between;
+    text-align: left;
+  }
 }

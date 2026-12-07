@@ -1,0 +1,11 @@
+{
+  // Next escribe sin parar en .next mientras corre `npm run dev`: que VS Code no lo vigile ni lo indexe.
+  "files.watcherExclude": {
+    "**/.next/**": true,
+    "**/node_modules/**": true
+  },
+  "search.exclude": {
+    "**/.next": true,
+    "data/*.generated.ts": true
+  }
+}

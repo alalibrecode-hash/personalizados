@@ -1,6 +1,6 @@
-/** Tipos de viaje de la ruleta, en orden. La ruleta se queda en el último. */
+/** Tipos de viaje de la ruleta, en orden: la flecha empieza en el primero y la ruleta se queda en el último. */
 export const TIPOS_VIAJE: readonly string[] = [
-  "Religión",
+  "Grupales",
   "Negocios",
   "Luna de miel",
   "Familia",
@@ -15,7 +15,7 @@ export const TIPOS_VIAJE: readonly string[] = [
 
 /** Ciudades por país según el ritmo de cada tipo de viaje: las parejas y familias se mueven menos que los aventureros. */
 const CIUDADES_POR_TIPO: Readonly<Record<string, number>> = {
-  Religión: 4,
+  Grupales: 4,
   Negocios: 2,
   "Luna de miel": 3,
   Familia: 3,

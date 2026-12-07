@@ -27,5 +27,5 @@ export const PORTADA: ContenidoPortada = {
       vertical: "/images/portada/mapa-mundo-movil-2026.webp",
     },
   },
-  cambioVista: { aMapa: "Ver mapa", aFoto: "Ver garza" },
+  cambioVista: { aMapa: "Ver mapa", aFoto: "Regresar" },
 };

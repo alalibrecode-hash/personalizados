@@ -9,6 +9,9 @@ import { FOTO_CARGA } from "@/data/carga";
 import { MARCA } from "@/data/marca";
 import { SEO, SITIO_URL } from "@/data/seo";
 import { JsonLd } from "@/components/ui/json-ld";
+import { ClarityTag } from "@/components/ui/clarity-tag";
+import { GoogleTag } from "@/components/ui/google-tag";
+import { CLARITY_ID, GTM_IDS } from "@/data/medicion";
 import { servicioPersonalizados } from "@/lib/datos-estructurados";
 import "./globals.css";
 
@@ -58,6 +61,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <Encabezado />
         {children}
         <PiePagina />
+        <GoogleTag ids={GTM_IDS} />
+        <ClarityTag id={CLARITY_ID} />
       </body>
     </html>
   );
